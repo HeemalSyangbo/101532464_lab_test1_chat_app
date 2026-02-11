@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Chat App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .login-card { max-width: 400px; }
+    .form-control:focus { border-color: #4a90d9; box-shadow: 0 0 0 0.2rem rgba(74, 144, 217, 0.25); }
+  </style>
+</head>
+<body>
+  <div class="card login-card shadow">
+    <div class="card-body p-4">
+      <h4 class="card-title mb-4">Log In</h4>
+      <div id="alert" class="alert d-none" role="alert"></div>
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" id="username" required placeholder="Username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="password" required placeholder="Password">
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mb-2">Log In</button>
+        <a href="/signup" class="btn btn-outline-secondary w-100">Don't have an account? Sign up</a>
+      </form>
+    </div>
+  </div>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    // Redirect if already logged in
+    const session = localStorage.getItem('chatSession');
+    if (session) {
+      try {
+        const data = JSON.parse(session);
+        if (data.username) window.location.href = '/chat';
+      } catch (e) {}
+    }
+    $('#loginForm').on('submit', async function(e) {
+      e.preventDefault();
+      const username = $('#username').val().trim();
+      const password = $('#password').val();
+      const $alert = $('#alert');
+      $alert.addClass('d-none');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          localStorage.setItem('chatSession', JSON.stringify({ username: data.user.username, firstname: data.user.firstname, lastname: data.user.lastname }));
+          window.location.href = '/chat';
+        } else {
+          $alert.removeClass('alert-success').addClass('alert-danger').text(data.error || 'Login failed').removeClass('d-none');
+        }
+      } catch (err) {
+        $alert.removeClass('alert-success').addClass('alert-danger').text('Network error').removeClass('d-none');
+      }
+    });
+  </script>
+</body>
+</html>

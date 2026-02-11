@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - Chat App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .signup-card { max-width: 420px; }
+    .form-control:focus { border-color: #4a90d9; box-shadow: 0 0 0 0.2rem rgba(74, 144, 217, 0.25); }
+  </style>
+</head>
+<body>
+  <div class="card signup-card shadow">
+    <div class="card-body p-4">
+      <h4 class="card-title mb-4">Create Account</h4>
+      <div id="alert" class="alert d-none" role="alert"></div>
+      <form id="signupForm">
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" id="username" required minlength="2" placeholder="Unique username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-control" id="firstname" required placeholder="First name">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-control" id="lastname" required placeholder="Last name">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="password" required minlength="4" placeholder="Password">
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mb-2">Sign Up</button>
+        <a href="/login" class="btn btn-outline-secondary w-100">Already have an account? Log in</a>
+      </form>
+    </div>
+  </div>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    $('#signupForm').on('submit', async function(e) {
+      e.preventDefault();
+      const username = $('#username').val().trim();
+      const firstname = $('#firstname').val().trim();
+      const lastname = $('#lastname').val().trim();
+      const password = $('#password').val();
+      const $alert = $('#alert');
+      $alert.addClass('d-none');
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, firstname, lastname, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          $alert.removeClass('alert-danger').addClass('alert-success').text('Signup successful! Redirecting to login...').removeClass('d-none');
+          setTimeout(() => window.location.href = '/login', 1500);
+        } else {
+          $alert.removeClass('alert-success').addClass('alert-danger').text(data.error || 'Signup failed').removeClass('d-none');
+        }
+      } catch (err) {
+        $alert.removeClass('alert-success').addClass('alert-danger').text('Network error').removeClass('d-none');
+      }
+    });
+  </script>
+</body>
+</html>
